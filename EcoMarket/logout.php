@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/includes/functions.php'; unset($_SESSION['user']); flash('Sesión cerrada correctamente.'); redirect('index.php');

@@ -1,0 +1,11 @@
+<?php
+require_once __DIR__.'/../includes/functions.php';require_role('producer');$page_title='Panel de productor';
+$s=db()->prepare("SELECT COUNT(*) FROM products WHERE producer_id=?");$s->execute([user()['id']]);$pc=$s->fetchColumn();
+$s=db()->prepare("SELECT COUNT(DISTINCT oi.order_id) FROM order_items oi WHERE oi.producer_id=?");$s->execute([user()['id']]);$oc=$s->fetchColumn();
+$s=db()->prepare("SELECT COALESCE(SUM(oi.subtotal),0) FROM order_items oi JOIN orders o ON o.id=oi.order_id WHERE oi.producer_id=?");$s->execute([user()['id']]);$sales=$s->fetchColumn();
+include __DIR__.'/../includes/header.php'; ?>
+<div class="page-heading"><span class="eyebrow">TU NEGOCIO, MÁS CERCA</span><h1>Panel de productor</h1><p>Administra tu catálogo y mantente al tanto de tus pedidos.</p></div><div class="stats-grid"><div class="stat-card"><small>Mis productos</small><b><?= (int)$pc ?></b></div><div class="stat-card"><small>Pedidos recibidos</small><b><?= (int)$oc ?></b></div><div class="stat-card"><small>Ventas registradas</small><b><?= money($sales) ?></b></div></div><div class="section-heading"><h2>Mi catálogo</h2><a class="btn btn-primary" href="product-form.php">+ Agregar producto</a></div>
+<?php $s=db()->prepare("SELECT * FROM products WHERE producer_id=? ORDER BY created_at DESC");$s->execute([user()['id']]);$ps=$s->fetchAll(); ?>
+<div class="table-wrap"><table><thead><tr><th>Producto</th><th>Precio</th><th>Existencias</th><th>Estado</th><th></th></tr></thead><tbody><?php foreach($ps as $p): ?><tr><td><?= e($p['name']) ?></td><td><?= money($p['price']) ?></td><td><?= (int)$p['stock'] ?></td><td><?= e($p['status']) ?></td><td><a href="product-form.php?id=<?= (int)$p['id'] ?>">Editar</a></td></tr><?php endforeach; ?><?php if(!$ps): ?><tr><td colspan="5">Aún no has publicado productos.</td></tr><?php endif; ?></tbody></table></div>
+<h2 class="section-title">Pedidos de mis productos</h2><?php $s=db()->prepare("SELECT DISTINCT o.* FROM orders o JOIN order_items i ON i.order_id=o.id WHERE i.producer_id=? ORDER BY o.created_at DESC");$s->execute([user()['id']]);$os=$s->fetchAll();foreach($os as $o): ?><div class="order-card"><b>Pedido #<?= (int)$o['id'] ?></b> · <?= e(strtoupper($o['status'])) ?> · <?= money($o['total']) ?><p><?= e($o['delivery_address']) ?></p></div><?php endforeach; ?>
+<?php include __DIR__.'/../includes/footer.php'; ?>

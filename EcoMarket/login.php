@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/includes/functions.php'; $page_title='Iniciar sesión'; $error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){csrf_check();$email=strtolower(trim($_POST['email']??''));$s=db()->prepare('SELECT * FROM users WHERE email=?');$s->execute([$email]);$u=$s->fetch();if($u&&password_verify($_POST['password']??'',$u['password'])){$_SESSION['user']=['id'=>(int)$u['id'],'name'=>$u['name'],'email'=>$u['email'],'role'=>$u['role']];redirect($u['role']==='admin'?'admin/index.php':($u['role']==='producer'?'producer/index.php':'catalog.php'));}else $error='Correo o contraseña incorrectos.';}
+include __DIR__.'/includes/header.php'; ?>
+<div class="auth-wrap"><form class="auth-card" method="post"><span class="eyebrow">QUÉ BUENO VERTE</span><h1>Inicia sesión</h1><p>Continúa descubriendo y apoyando lo local.</p><?php if($error): ?><div class="alert error"><?= e($error) ?></div><?php endif; ?><input type="hidden" name="csrf" value="<?= csrf_token() ?>"><label>Correo electrónico<input type="email" name="email" required></label><label>Contraseña<input type="password" name="password" required></label><button class="btn btn-primary btn-wide">Entrar</button><p class="auth-bottom">¿Aún no tienes cuenta? <a href="register.php">Regístrate</a></p></form></div>
+<?php include __DIR__.'/includes/footer.php'; ?>
